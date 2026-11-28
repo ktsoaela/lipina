@@ -30,7 +30,6 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - run: flutter create --org za.lipina --project-name lipina --platforms android,ios .
       - run: flutter pub get
       - run: flutter test
       - run: flutter build apk --release --dart-define=LIPINA_API="$LIPINA_API"
@@ -52,7 +51,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - run: flutter create --org za.lipina --project-name lipina --platforms android,ios .
+      - run: flutter create --org za.lipina --project-name lipina --platforms ios . && rm -f test/widget_test.dart
       - name: iOS permissions (background audio, microphone, http radio streams)
         run: |
           P=ios/Runner/Info.plist

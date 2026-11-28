@@ -244,7 +244,7 @@ class _EpisodeTile extends StatelessWidget {
             if (e.publishedAt != null) MaterialLocalizations.of(context).formatMediumDate(e.publishedAt!),
             if (e.duration > 0) formatDuration(Duration(seconds: e.duration)),
             if (e.completed) 'Played',
-          ].join(' · '),
+          ].join(' Â· '),
           style: const TextStyle(color: LipinaColors.muted, fontSize: 12),
         ),
         if (progress > 0 && !e.completed)
