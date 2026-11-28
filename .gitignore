@@ -19,6 +19,7 @@ mobile/.flutter-plugins
 mobile/.flutter-plugins-dependencies
 mobile/build/
 mobile/dist/
+release/
 mobile/.packages
 mobile/pubspec.lock.bak
 mobile/android/.gradle/
