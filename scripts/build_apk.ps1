@@ -44,9 +44,16 @@ if (-not (Test-Path $BuiltApk)) {
     Write-Error "Expected APK not found at $BuiltApk"
 }
 
+$Pubspec = Get-Content (Join-Path $MobileDir "pubspec.yaml") -Raw
+if ($Pubspec -match '(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+)') {
+    $Version = $Matches[1]
+} else {
+    $Version = "1.0.0"
+}
+
 $OutDir = Join-Path $RepoRoot "release\android"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-$OutApk = Join-Path $OutDir "Lipina-android.apk"
+$OutApk = Join-Path $OutDir "Lipina-$Version.apk"
 Copy-Item -Force $BuiltApk $OutApk
 
 $SizeMb = [math]::Round((Get-Item $OutApk).Length / 1MB, 2)

@@ -97,7 +97,7 @@
     <div class="wrap nav">
       <a class="brand" href="./"><img src="logo.svg" alt="" /> Lipina</a>
       <div class="end">
-        <a class="btn" href="https://github.com/ktsoaela/lipina/releases/download/v1/Lipina.apk">Download</a>
+        <a class="btn" data-dl-apk href="https://github.com/ktsoaela/lipina/releases/latest">Download</a>
       </div>
     </div>
   </header>
@@ -108,7 +108,7 @@
       <h1>Your music,<br />offline when you want it.</h1>
       <p class="sub">Lipina plays files you already have, live South African radio, and podcasts. The Android app keeps the library on the phone.</p>
       <div class="actions">
-        <a class="btn" href="https://github.com/ktsoaela/lipina/releases/download/v1/Lipina.apk">Download for Android</a>
+        <a class="btn" data-dl-apk href="https://github.com/ktsoaela/lipina/releases/latest">Download for Android</a>
         <a class="btn ghost" href="https://github.com/ktsoaela/lipina">View on GitHub</a>
       </div>
     </div>
@@ -119,11 +119,11 @@
         <p class="lead">Install the APK on the phone. Point it at your Lipina server on the login screen.</p>
         <article class="card">
           <div class="os">Android</div>
-          <h3>Lipina.apk</h3>
+          <h3 id="dl-apk-heading">Lipina.apk</h3>
           <p>Offline-first player. Server address and account are entered on first launch.</p>
-          <a class="btn" href="https://github.com/ktsoaela/lipina/releases/download/v1/Lipina.apk">Download Lipina.apk</a>
+          <a class="btn" data-dl-apk id="dl-apk-btn" href="https://github.com/ktsoaela/lipina/releases/latest">Download Lipina.apk</a>
         </article>
-        <p class="fine">From the <a href="https://github.com/ktsoaela/lipina/releases/tag/v1">v1 release</a>. Run the Django site from source with the README quick start.</p>
+        <p class="fine">From the <a id="dl-release-link" href="https://github.com/ktsoaela/lipina/releases/latest">latest release</a>. Run the Django site from source with the README quick start.</p>
       </div>
     </section>
   </main>
@@ -132,5 +132,40 @@
     <span>LIPINA. BY KHOTSO TSOAELA.</span>
     <a href="https://github.com/ktsoaela/lipina">GITHUB</a>
   </footer>
+  <script>
+    (function () {
+      fetch("https://api.github.com/repos/ktsoaela/lipina/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" }
+      })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (data) {
+          var assets = data.assets || [];
+          var apk = null;
+          for (var i = 0; i < assets.length; i++) {
+            var name = String(assets[i].name || "").toLowerCase();
+            if (name.endsWith(".apk")) {
+              apk = assets[i];
+              break;
+            }
+          }
+          if (apk && apk.browser_download_url) {
+            var links = document.querySelectorAll("[data-dl-apk]");
+            for (var j = 0; j < links.length; j++) links[j].href = apk.browser_download_url;
+            var heading = document.getElementById("dl-apk-heading");
+            if (heading) heading.textContent = apk.name;
+            var btn = document.getElementById("dl-apk-btn");
+            if (btn) btn.textContent = "Download " + apk.name;
+          }
+          if (data.tag_name) {
+            var rel = document.getElementById("dl-release-link");
+            if (rel) {
+              if (data.html_url) rel.href = data.html_url;
+              rel.textContent = data.tag_name + " release";
+            }
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Builds installable mobile apps. Run it from the Actions tab ("Run workflow") or push a v* tag.
-#   android → lipina.apk (Android and Huawei phones; signed with the debug key, fine for sideloading)
-#   ios     → lipina-unsigned.ipa (sign and install with your Apple ID via Sideloadly/AltStore,
+#   android -> Lipina-<version>.apk (Android and Huawei phones; signed with the debug key, fine for sideloading)
+#   ios     -> Lipina-<version>-unsigned.ipa (sign and install with your Apple ID via Sideloadly/AltStore,
 #             or add signing secrets to ship through TestFlight)
 name: mobile-build
 
@@ -12,6 +12,9 @@ on:
         default: "https://music.example.com"
   push:
     tags: ["v*"]
+
+permissions:
+  contents: write
 
 env:
   LIPINA_API: ${{ inputs.api_url || 'https://music.example.com' }}
@@ -31,9 +34,15 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - run: flutter build apk --release --dart-define=LIPINA_API="$LIPINA_API"
-      - run: mv build/app/outputs/flutter-apk/app-release.apk lipina.apk
+      - name: Rename APK with version
+        run: |
+          VERSION=$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:\s*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          mv build/app/outputs/flutter-apk/app-release.apk "Lipina-${VERSION}.apk"
       - uses: actions/upload-artifact@v4
-        with: { name: lipina-android, path: mobile/lipina.apk }
+        with:
+          name: lipina-android
+          path: mobile/Lipina-*.apk
+          if-no-files-found: error
 
   ios:
     runs-on: macos-latest
@@ -60,7 +69,26 @@ jobs:
       - run: flutter build ios --release --no-codesign --dart-define=LIPINA_API="$LIPINA_API"
       - name: Package unsigned .ipa
         run: |
+          VERSION=$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:\s*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
           mkdir -p Payload && cp -R build/ios/iphoneos/Runner.app Payload/
-          zip -qr lipina-unsigned.ipa Payload
+          zip -qr "Lipina-${VERSION}-unsigned.ipa" Payload
       - uses: actions/upload-artifact@v4
-        with: { name: lipina-ios-unsigned, path: mobile/lipina-unsigned.ipa }
+        with:
+          name: lipina-ios-unsigned
+          path: mobile/Lipina-*-unsigned.ipa
+          if-no-files-found: error
+
+  release:
+    needs: [android, ios]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/**/*
